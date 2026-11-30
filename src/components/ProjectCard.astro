@@ -1,0 +1,28 @@
+---
+// One tile in the work grid. Used on the home page and /work.
+import { Image } from "astro:assets";
+import { workUrl, workYear, type Work } from "../lib/work";
+
+interface Props {
+  work: Work;
+}
+
+const { work } = Astro.props;
+const p = work.data;
+---
+
+<a href={workUrl(work)} class="card">
+  <div class="card-image">
+    <!-- Astro resizes and compresses this at build time, so you can
+         drop in big originals and the site stays fast. -->
+    <Image src={p.cover} alt={p.coverAlt} width={1200} height={900} />
+  </div>
+  <div class="card-body">
+    <p class="card-meta">
+      {p.category && <span>{p.category}</span>}
+      <span>{workYear(work)}</span>
+    </p>
+    <h3 class="card-title">{p.title}</h3>
+    <p class="card-desc">{p.description}</p>
+  </div>
+</a>

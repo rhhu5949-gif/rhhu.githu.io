@@ -1,0 +1,30 @@
+---
+// The bottom bar. Name, email, and links come from src/site.config.ts.
+import { site } from "../site.config";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© {year} {site.name}</p>
+    <ul class="footer-links">
+      {
+        site.email && (
+          <li>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </li>
+        )
+      }
+      {
+        site.social.map((s) => (
+          <li>
+            <a href={s.url} target="_blank" rel="noopener noreferrer">
+              {s.label} ↗
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>

@@ -1,0 +1,30 @@
+---
+// The About page. The words live in src/content/pages/about.md —
+// edit that file, not this one.
+import { getEntry, render } from "astro:content";
+import { Image } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const entry = await getEntry("pages", "about");
+if (!entry) throw new Error("Missing src/content/pages/about.md");
+const p = entry.data;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={p.title} description={p.description}>
+  <div class="container section about">
+    <div class="about-text">
+      <h1 class="page-title">{p.title}</h1>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+    {
+      p.portrait && (
+        <div class="about-portrait">
+          <Image src={p.portrait} alt={p.portraitAlt ?? ""} width={900} />
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>

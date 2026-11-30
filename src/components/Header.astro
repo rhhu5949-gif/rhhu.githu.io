@@ -1,0 +1,26 @@
+---
+// The top bar. The links come from `nav` in src/site.config.ts.
+import { site } from "../site.config";
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path.startsWith(href + "/");
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="site-name">{site.name}</a>
+    <nav aria-label="Main">
+      <ul class="nav-list">
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

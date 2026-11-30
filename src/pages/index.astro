@@ -1,0 +1,36 @@
+---
+// Home page: a statement about you, then your most recent work.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import { site } from "../site.config";
+import { getWork } from "../lib/work";
+
+const SHOW = 6; // how many projects to show here
+const all = await getWork();
+const featured = all.slice(0, SHOW);
+---
+
+<BaseLayout>
+  <section class="hero container">
+    <h1 class="hero-title">{site.tagline}</h1>
+    <p class="hero-intro">{site.intro}</p>
+  </section>
+
+  <section class="container section">
+    <div class="section-head">
+      <h2>Selected work</h2>
+      <a href="/work" class="more-link">All work →</a>
+    </div>
+    {
+      featured.length > 0 ? (
+        <div class="grid">
+          {featured.map((work) => (
+            <ProjectCard work={work} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">No projects yet — add one in src/content/work/.</p>
+      )
+    }
+  </section>
+</BaseLayout>

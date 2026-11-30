@@ -1,0 +1,25 @@
+---
+// /work — every project, newest first.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { getWork } from "../../lib/work";
+
+const works = await getWork();
+---
+
+<BaseLayout title="Work" description="Selected projects.">
+  <div class="container section">
+    <h1 class="page-title">Work</h1>
+    {
+      works.length > 0 ? (
+        <div class="grid">
+          {works.map((work) => (
+            <ProjectCard work={work} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">No projects yet — add one in src/content/work/.</p>
+      )
+    }
+  </div>
+</BaseLayout>

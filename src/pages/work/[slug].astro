@@ -1,0 +1,94 @@
+---
+// One page per project, built automatically from the files in
+// src/content/work/. Add a file → get a page. No other steps.
+import { render } from "astro:content";
+import { Image, getImage } from "astro:assets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getWork, workUrl, workYear } from "../../lib/work";
+
+export async function getStaticPaths() {
+  const works = await getWork();
+  return works.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      // "Next project" is the next-older one; the oldest wraps back to the newest.
+      next: works.length > 1 ? works[(i + 1) % works.length] : undefined,
+    },
+  }));
+}
+
+const { entry, next } = Astro.props;
+const p = entry.data;
+const { Content } = await render(entry);
+
+// A 1200×630 crop of the cover, used when this page is shared.
+const share = await getImage({ src: p.cover, width: 1200, height: 630, format: "jpg" });
+---
+
+<BaseLayout title={p.title} description={p.description} ogImage={share.src}>
+  <article class="container section project">
+    <header class="project-header">
+      <p class="card-meta">
+        {p.category && <span>{p.category}</span>}
+        <span>{workYear(entry)}</span>
+        {p.role && <span>{p.role}</span>}
+      </p>
+      <h1 class="page-title">{p.title}</h1>
+      <p class="project-lede">{p.description}</p>
+    </header>
+
+    <div class="project-hero">
+      {
+        p.video ? (
+          <div class="video-frame">
+            <iframe
+              src={p.video}
+              title={`${p.title} — video`}
+              allow="fullscreen; picture-in-picture"
+              allowfullscreen
+              loading="lazy"
+            />
+          </div>
+        ) : (
+          <Image src={p.cover} alt={p.coverAlt} width={1800} loading="eager" />
+        )
+      }
+    </div>
+
+    <div class="project-text prose">
+      <Content />
+      {
+        p.links.length > 0 && (
+          <ul class="link-list">
+            {p.links.map((l) => (
+              <li>
+                <a href={l.url} target="_blank" rel="noopener noreferrer">
+                  {l.label} ↗
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+
+    {
+      p.gallery.length > 0 && (
+        <section class="gallery" aria-label="More images">
+          {p.gallery.map((g) => (
+            <figure>
+              <Image src={g.image} alt={g.alt} width={1600} />
+              {g.caption && <figcaption>{g.caption}</figcaption>}
+            </figure>
+          ))}
+        </section>
+      )
+    }
+
+    <nav class="project-nav" aria-label="Project navigation">
+      <a href="/work">← All work</a>
+      {next && <a href={workUrl(next)}>Next: {next.data.title} →</a>}
+    </nav>
+  </article>
+</BaseLayout>
